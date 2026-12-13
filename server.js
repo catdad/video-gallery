@@ -8,6 +8,7 @@ const { map: videoTools } = require('video-tools');
 const { initDir } = require('./lib/init.js');
 const { sync, purge } = require('./lib/sync.js');
 const { resize } = require('./lib/resize.js');
+const { remux } = require('./lib/remux.js');
 const { version } = require('./package.json');
 
 app.register(staticRouter, {
@@ -77,6 +78,27 @@ app.get('/api/v1/resize/:width/*', async (req, reply) => {
   }
 
   const { stream, promise } = resize({ file, width });
+
+  reply.header('Content-Type', 'video/mp4');
+  return Promise.all([
+    promise,
+    reply.send(stream),
+  ]);
+});
+
+app.get('/api/v1/remux/*', async (req, reply) => {
+  const directory = path.resolve(opts.directory);
+  const file = path.resolve(directory, req.params['*'].replace(/^\/+/, ''));
+
+  if (file.indexOf(directory) !== 0) {
+    console.error('BAD_REQUEST', { file });
+
+    reply.status(400);
+    reply.send({ error: 'BAD_REQUEST' });
+    return;
+  }
+
+  const { stream, promise } = remux({ file });
 
   reply.header('Content-Type', 'video/mp4');
   return Promise.all([
