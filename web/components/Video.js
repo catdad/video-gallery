@@ -4,6 +4,8 @@ import { useRefSignal } from "../lib/ref-signal.js";
 import { useRoute } from "./hook-router.js";
 import { Button, Toggle } from "./Buttons.js";
 import { Left, X } from './icons.js';
+import * as urls from './urls.js';
+import { useSettings } from "./hook-settings.js";
 
 const agent = navigator.userAgent.toLowerCase();
 // would be great to detect all webviews, but don't know how to do that
@@ -68,7 +70,15 @@ export const Video = () => {
     videoRef.current.playbackRate = Number(speed.value);
   }, [videoRef.current, `${speed.value}`]);
 
-  const { video: url } = getRouteData().data;
+  const { resizeWidth } = useSettings();
+  const resize = Number(resizeWidth.value) || 0;
+
+  const { video: file } = getRouteData().data;
+  const url = videoMode.value === 'remux' ?
+    urls.remuxedVideo(file) :
+    resize ?
+      urls.resizedVideo(file, resize) :
+      urls.video(file);
   const name = url.split('/').pop();
 
   return html`
@@ -126,6 +136,7 @@ export const Video = () => {
         (() => {
           switch (videoMode.value) {
             case 'stream':
+            case 'remux':
               return html`<${VideoEmbed} url=${url} videoRef=${videoRef} />`;
             case 'buffer':
               return html`<${VideoBlob} url=${url} videoRef=${videoRef} />`;
@@ -144,7 +155,7 @@ export const Video = () => {
             onChange=${value => {
               videoMode.value = value;
             }}
-            options=${[{ value: 'stream'}, { value: 'buffer'}]}
+            options=${[{ value: 'stream'}, { value: 'buffer'}, { value: 'remux' }]}
             value=${videoMode.value}
             label="Mode"
           />

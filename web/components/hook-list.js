@@ -1,6 +1,5 @@
 import { html, batch, createContext, useContext, useEffect, useComputed, useSignal } from "../lib/preact.js";
 import * as urls from './urls.js';
-import { useSettings } from "./hook-settings.js";
 import { formatDuration } from "../lib/time.js";
 
 const formatDateFilter = date => [
@@ -28,22 +27,10 @@ export const withList = Component => ({ children, ...props }) => {
   const loaded = useSignal(false);
   const timeout = useSignal();
 
-  const { resizeWidth } = useSettings();
-
   const list = useComputed(() => {
-    const resize = Number(resizeWidth.value) || 0;
-    
     return response.value.map(d => ({
       ...d,
       thumbnail: urls.resource(d.thumbnail),
-      // TODO don't resolve videos here, resolve at use-time
-      video: d.file ?
-        resize ?
-          urls.resizedVideo(d.file, resize) :
-          urls.video(d.file) :
-        urls.resource(d.video),
-      // TODO resize based on dynamic calculated value
-      resizedVideo: urls.resizedVideo(d.file, 600),
       date: new Date(d.date || '1970-01-01'),
       duration: formatDuration(Math.round(d.duration))
     })).sort((a, b) => b.date - a.date);
