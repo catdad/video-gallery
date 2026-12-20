@@ -39,7 +39,7 @@ const Image = styled('img', {
   borderRadius: '0.5rem 0.5rem 0.25rem 0.25rem'
 });
 
-const Card = ({ thumbnail, video, duration, date }) => {
+const Card = ({ thumbnail, file, duration, date }) => {
   const { goToVideo } = useRoute();
 
   return html`
@@ -48,7 +48,7 @@ const Card = ({ thumbnail, video, duration, date }) => {
       position: 'relative',
       fontSize: 0,
     }} onClick=${() => {
-      goToVideo(video);
+      goToVideo(file);
     }}>
       <${Image} src="${thumbnail}" loading="lazy" />
       <div style=${{
@@ -237,7 +237,7 @@ export const List = withList(() => {
                 gap: '0.75rem',
                 gridTemplateColumns: `repeat(auto-fill, minmax(min(100%/2, max(120px, 100%/5)), 1fr))`,
               }}>
-                ${list.map(item => html`<${Card} key=${item.video} ...${item} />`)}
+                ${list.map(item => html`<${Card} key=${item.file} ...${item} />`)}
               </div>
             </div>
           `)
